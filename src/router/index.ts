@@ -3,6 +3,15 @@ import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/features/auth/store/auth.store'
 import { i18n } from '@/i18n'
 
+declare module 'vue-router' {
+  interface RouteMeta {
+    requiresAuth?: boolean
+    /** Role a signed in session needs to open the screen. Advisor when it is not set. */
+    requiredRole?: 'advisor' | 'admin'
+    titleKey?: string
+  }
+}
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -65,6 +74,13 @@ const router = createRouter({
         },
       ],
     },
+    // Administrador de la plataforma (Sprint 4). Only a session with the admin role opens these screens.
+    {
+      path: '/admin/historial-parametros',
+      name: 'admin-parameter-history',
+      component: () => import('@/features/admin/views/ParameterHistoryView.vue'),
+      meta: { requiresAuth: true, requiredRole: 'admin', titleKey: 'titles.parameterHistory' },
+    },
     { path: '/:pathMatch(.*)*', redirect: '/leads' },
   ],
 })
@@ -72,11 +88,13 @@ const router = createRouter({
 router.beforeEach((to) => {
   const auth = useAuthStore()
 
-  // The portal is only for advisors (US22). A session without that role is closed.
+  // The portal is for advisors (US22); the administration screens are for the admin role.
+  // A session without the role a screen asks for is closed.
+  const requiredRole = to.meta.requiredRole ?? 'advisor'
   if (to.meta.requiresAuth && !auth.isAuthenticated) {
     return { name: 'login' }
   }
-  if (to.meta.requiresAuth && !auth.isAdvisor) {
+  if (to.meta.requiresAuth && auth.session?.role !== requiredRole) {
     auth.logout()
     return { name: 'login' }
   }
