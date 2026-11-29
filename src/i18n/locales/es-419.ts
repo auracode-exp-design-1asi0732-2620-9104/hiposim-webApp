@@ -20,6 +20,7 @@ const esMessages: Messages = {
     properties: 'Mi Inmobiliaria',
     notifications: 'Notificaciones',
     settings: 'Configuración',
+    parameterHistory: 'Historial de parámetros',
   },
   nav: {
     label: 'Navegación principal',
@@ -199,6 +200,35 @@ const esMessages: Messages = {
     accountHelp: 'Tu cuenta la administra el equipo de HipoSim. Para cambiar tus datos, contáctalos.',
     legalTitle: 'Legal',
     signOut: 'Cerrar sesión',
+  },
+  parameterHistory: {
+    breadcrumbAdmin: 'Administración de la plataforma',
+    title: 'Historial de parámetros',
+    intro:
+      'Cada cambio de la tasa de referencia y de los rangos del Bono del Buen Pagador, con quién lo guardó, cuándo y el documento que lo respalda. Esta lista es de solo lectura.',
+    refresh: 'Actualizar',
+    parameterLabel: 'Parámetro',
+    allParameters: 'Todos los parámetros',
+    filterByParameter: 'Filtrar por parámetro',
+    count: 'Sin cambios | 1 cambio | {count} cambios',
+    loading: 'Cargando el historial...',
+    empty: 'Todavía no hay cambios para este filtro.',
+    loadError: 'No se pudo cargar el historial. Revisa tu conexión e inténtalo de nuevo.',
+    retry: 'Reintentar',
+    forbidden: 'Solo el Administrador de la plataforma puede ver el historial de parámetros.',
+    tableCaption: 'Historial de los parámetros financieros',
+    colDate: 'Fecha',
+    colParameter: 'Parámetro',
+    colPrevious: 'Valor anterior',
+    colNew: 'Valor nuevo',
+    colChangedBy: 'Modificado por',
+    colDocument: 'Documento de sustento',
+    firstValue: 'Primer valor',
+    bonusRange: '{min} a {max}: {bonus}',
+    parameters: {
+      annualEffectiveRate: 'Tasa de referencia (TEA)',
+      goodPayerBonusRanges: 'Rangos del Bono del Buen Pagador',
+    },
   },
 }
 
