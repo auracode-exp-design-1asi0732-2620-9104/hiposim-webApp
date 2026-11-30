@@ -8,7 +8,7 @@ export interface Session {
   id: string
   email: string
   fullName: string
-  role: 'buyer' | 'advisor'
+  role: 'buyer' | 'advisor' | 'admin'
   /** Shown in the top bar; the advisor only sees leads of this agency. */
   companyName: string // empty when the API does not send it yet: the screens show a translated fallback
 }
