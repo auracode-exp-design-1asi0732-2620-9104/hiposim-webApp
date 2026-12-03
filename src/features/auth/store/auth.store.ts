@@ -13,6 +13,12 @@ export interface Session {
   companyName: string // empty when the API does not send it yet: the screens show a translated fallback
 }
 
+/** Error message of a login with a buyer account. */
+export const PORTAL_ROLES_ONLY = 'Only advisors and the platform administrator can use this web app.'
+
+/** First screen after the login for each role. */
+export const homeRouteFor = (role: Session['role'] | undefined) => (role === 'admin' ? 'admin-parameters' : 'leads')
+
 function restoreSession(): Session | null {
   const raw = sessionStorageApi.getSession()
   if (!raw || !sessionStorageApi.getToken()) return null
@@ -28,18 +34,22 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => session.value !== null)
   /** This web app is the advisor portal (US22): a buyer token must not open it. */
   const isAdvisor = computed(() => session.value?.role === 'advisor')
+  /** The platform administrator uses the administration screens of the same web app (US09 to US12). */
+  const isAdmin = computed(() => session.value?.role === 'admin')
 
   async function login(email: string, password: string) {
     const response = await loginRequest(email, password)
-    if (response.user.role !== 'advisor') {
-      throw new Error('Only advisors can use this portal.')
+    const role = response.user.role
+    if (role !== 'advisor' && role !== 'admin') {
+      throw new Error(PORTAL_ROLES_ONLY)
     }
     const next: Session = {
       id: response.user.id,
       email: response.user.email,
       fullName: response.user.fullName,
-      role: response.user.role,
-      companyName: response.user.agencyName || (await agencyNameFor(response.accessToken)),
+      role,
+      // The administrator belongs to HipoSim, not to an agency.
+      companyName: role === 'admin' ? '' : response.user.agencyName || (await agencyNameFor(response.accessToken)),
     }
     sessionStorageApi.save(response.accessToken, JSON.stringify(next))
     session.value = next
@@ -56,5 +66,5 @@ export const useAuthStore = defineStore('auth', () => {
     if (window.location.pathname !== '/login') window.location.assign('/login')
   })
 
-  return { session, isAuthenticated, isAdvisor, login, logout }
+  return { session, isAuthenticated, isAdvisor, isAdmin, login, logout }
 })
