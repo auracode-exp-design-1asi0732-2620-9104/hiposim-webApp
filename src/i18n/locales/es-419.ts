@@ -46,6 +46,9 @@ const esMessages: Messages = {
     forgot: '¿Olvidaste tu contraseña?',
     submit: 'Iniciar sesión',
     needAccount: '¿Necesitas una cuenta de asesor? Solicítala al equipo de HipoSim.',
+    contactLink: 'Solicita tu acceso',
+    forgotHelp:
+      '¿Olvidaste tu contraseña? Escríbenos desde el formulario de contacto con el correo de tu cuenta y el equipo de HipoSim la restablecerá.',
     emailRequired: 'El correo es obligatorio.',
     emailInvalid: 'Ingresa un correo electrónico válido.',
     passwordRequired: 'Ingresa tu contraseña.',

@@ -151,7 +151,12 @@ async function handleSubmit() {
       </form>
 
       <!-- Agency sign-up has no user story in this delivery; accounts are provided by the HipoSim team. -->
-      <p class="login__register">{{ t('auth.needAccount') }}</p>
+      <!-- Received UX audit H-07: say how to get an account and how to recover the password. -->
+      <p class="login__register">
+        {{ t('auth.needAccount') }}
+        <a class="login__link" :href="`${landingUrl}#contacto`" target="_blank" rel="noopener noreferrer">{{ t('auth.contactLink') }}</a>
+      </p>
+      <p class="login__register" data-test="forgot-help">{{ t('auth.forgotHelp') }}</p>
       <p class="login__register">
         <a class="login__link" :href="`${landingUrl}#terminos`" target="_blank" rel="noopener noreferrer">{{ t('app.terms') }}</a>
         ·
