@@ -24,6 +24,14 @@ describe('LoginView', () => {
     expect(alerts).toContain('Enter your password.')
   })
 
+  it('says how to request access and how to recover the password (received UX audit H-07)', async () => {
+    const { wrapper } = await mountLogin()
+
+    const request = wrapper.findAll('a').find((a) => a.text() === 'Request access')
+    expect(request?.attributes('href')).toMatch(/#contacto$/)
+    expect(wrapper.find('[data-test="forgot-help"]').text()).toContain('Forgot your password?')
+  })
+
   it('rejects an email without a valid format', async () => {
     const { wrapper } = await mountLogin()
 
