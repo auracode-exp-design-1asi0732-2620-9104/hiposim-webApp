@@ -39,6 +39,8 @@ interface FormState {
   saving: boolean
   /** Fields are only marked after the first attempt, so an empty form is not shown in red. */
   submitted: boolean
+  /** The document is only needed to save, so a preview does not mark it. */
+  saveAttempted: boolean
   /** i18n key of the success or error message, plus the API details of a 400. */
   result: { severity: 'success' | 'error' | 'warn'; key: string; params?: Record<string, string> } | null
   apiErrors: string[]
@@ -50,6 +52,7 @@ const newForm = (): FormState => ({
   previewing: false,
   saving: false,
   submitted: false,
+  saveAttempted: false,
   result: null,
   apiErrors: [],
 })
@@ -162,6 +165,7 @@ async function preview(section: Section) {
 async function save(section: Section) {
   const form = forms[section]
   form.submitted = true
+  form.saveAttempted = true
   form.result = null
   form.apiErrors = []
   if (!valuesAreValid(section) || documentFieldError(section)) return
@@ -192,6 +196,7 @@ function effectiveText(date: string | null) {
 }
 
 const showError = (section: Section, key: string | null) => (forms[section].submitted ? key : null)
+const showDocumentError = (section: Section) => (forms[section].saveAttempted ? documentFieldError(section) : null)
 </script>
 
 <template>
@@ -255,11 +260,11 @@ const showError = (section: Section, key: string | null) => (forms[section].subm
               v-model="forms.rate.document"
               :maxlength="MAX_DOCUMENT_LENGTH"
               :placeholder="t('parameters.documentPlaceholder')"
-              :invalid="!!showError('rate', documentFieldError('rate'))"
-              :aria-describedby="showError('rate', documentFieldError('rate')) ? 'rate-document-error' : 'rate-document-help'"
+              :invalid="!!showDocumentError('rate')"
+              :aria-describedby="showDocumentError('rate') ? 'rate-document-error' : 'rate-document-help'"
               fluid
             />
-            <small v-if="showError('rate', documentFieldError('rate'))" id="rate-document-error" class="field-error" role="alert">
+            <small v-if="showDocumentError('rate')" id="rate-document-error" class="field-error" role="alert">
               {{ t(documentFieldError('rate')!) }}
             </small>
             <small v-else id="rate-document-help" class="field-help">{{ t('parameters.documentHelp') }}</small>
@@ -386,11 +391,11 @@ const showError = (section: Section, key: string | null) => (forms[section].subm
               v-model="forms.ranges.document"
               :maxlength="MAX_DOCUMENT_LENGTH"
               :placeholder="t('parameters.documentPlaceholder')"
-              :invalid="!!showError('ranges', documentFieldError('ranges'))"
-              :aria-describedby="showError('ranges', documentFieldError('ranges')) ? 'ranges-document-error' : 'ranges-document-help'"
+              :invalid="!!showDocumentError('ranges')"
+              :aria-describedby="showDocumentError('ranges') ? 'ranges-document-error' : 'ranges-document-help'"
               fluid
             />
-            <small v-if="showError('ranges', documentFieldError('ranges'))" id="ranges-document-error" class="field-error" role="alert">
+            <small v-if="showDocumentError('ranges')" id="ranges-document-error" class="field-error" role="alert">
               {{ t(documentFieldError('ranges')!) }}
             </small>
             <small v-else id="ranges-document-help" class="field-help">{{ t('parameters.documentHelp') }}</small>

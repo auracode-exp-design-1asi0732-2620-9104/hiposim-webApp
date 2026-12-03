@@ -16,7 +16,8 @@ function amount(value: number | null, format: (n: number) => string) {
 
 function difference(current: number | null, proposed: number | null, format: (n: number) => string) {
   if (current === null || proposed === null) return t('parameters.preview.notComparable')
-  const delta = Math.round((proposed - current) * 100) / 100
+  // Rates are fractions (0.0065 is 0.65%), so cents are not enough precision: round to 6 decimals.
+  const delta = Math.round((proposed - current) * 1e6) / 1e6
   if (delta === 0) return t('parameters.preview.noChange')
   return `${delta > 0 ? '+' : '-'}${format(Math.abs(delta))}`
 }

@@ -65,7 +65,9 @@ describe('ParametersView (US09, US10, US11)', () => {
     await click(wrapper, 'rate-preview')
 
     const cells = wrapper.findAll('.preview tbody tr')[0]!.findAll('td').map((td) => td.text())
-    expect(cells.slice(0, 2)).toEqual(['8.85%', '9.50%'])
+    expect(cells).toEqual(['8.85%', '9.50%', '+0.65%'])
+    // The document is only needed to save, so the preview does not mark it.
+    expect(wrapper.text()).not.toContain('Enter the supporting document')
     const installment = wrapper.findAll('.preview tbody tr')[3]!.findAll('td').map((td) => td.text())
     expect(installment[2]).toMatch(/^\+/)
     expect(wrapper.text()).toContain('nothing has been saved')
