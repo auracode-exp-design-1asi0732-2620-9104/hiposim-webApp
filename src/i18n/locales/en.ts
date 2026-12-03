@@ -51,6 +51,9 @@ export default {
     forgot: 'Forgot your password?',
     submit: 'Sign in',
     needAccount: 'Need an advisor account? Ask the HipoSim team.',
+    contactLink: 'Request access',
+    forgotHelp:
+      'Forgot your password? Write to us from the contact form with the email of your account and the HipoSim team will reset it.',
     emailRequired: 'Email is required.',
     emailInvalid: 'Enter a valid email address.',
     passwordRequired: 'Enter your password.',
