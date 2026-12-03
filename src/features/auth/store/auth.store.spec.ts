@@ -7,7 +7,7 @@ import { useAuthStore } from './auth.store'
 
 vi.mock('@/features/auth/api/auth.api', () => ({ loginRequest: vi.fn(), agencyNameFor: vi.fn() }))
 
-const response = (role: 'advisor' | 'buyer'): LoginResponse => ({
+const response = (role: LoginResponse['user']['role']): LoginResponse => ({
   accessToken: 'jwt-token',
   tokenType: 'Bearer',
   expiresIn: 28800,
@@ -44,6 +44,21 @@ describe('auth store', () => {
 
     expect(agencyNameFor).toHaveBeenCalledWith('jwt-token')
     expect(auth.session?.companyName).toBe('Inmobiliaria Sol')
+  })
+
+  it('opens a session for the platform administrator, without an agency', async () => {
+    const admin = response('admin')
+    delete admin.user.agencyName
+    vi.mocked(loginRequest).mockResolvedValue(admin)
+    vi.mocked(agencyNameFor).mockClear()
+    const auth = useAuthStore()
+
+    await auth.login('admin@test.pe', 'secret')
+
+    expect(auth.isAdmin).toBe(true)
+    expect(auth.isAdvisor).toBe(false)
+    expect(auth.session?.companyName).toBe('')
+    expect(agencyNameFor).not.toHaveBeenCalled()
   })
 
   it('rejects a buyer account: the portal is for advisors only', async () => {

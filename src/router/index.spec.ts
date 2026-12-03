@@ -30,6 +30,27 @@ describe('router guard by role', () => {
     expect(router.currentRoute.value.name).toBe('admin-parameter-history')
   })
 
+  it('opens the parameters (US09 to US11) as the home of the administrator', async () => {
+    signIn('admin')
+    const router = await freshRouter()
+
+    await router.push('/admin')
+    expect(router.currentRoute.value.name).toBe('admin-parameters')
+
+    await router.push('/login')
+    expect(router.currentRoute.value.name).toBe('admin-parameters')
+  })
+
+  it.each(['advisor', 'buyer'] as const)('closes the session of a %s that opens the parameters', async (role) => {
+    signIn(role)
+    const router = await freshRouter()
+
+    await router.push('/admin/parametros')
+
+    expect(router.currentRoute.value.name).toBe('login')
+    expect(sessionStorageApi.getToken()).toBeNull()
+  })
+
   it.each(['advisor', 'buyer'] as const)('closes the session of a %s that opens the parameter history', async (role) => {
     signIn(role)
     const router = await freshRouter()

@@ -10,7 +10,7 @@ export interface LoginResponse {
     id: string
     fullName: string
     email: string
-    role: 'buyer' | 'advisor'
+    role: 'buyer' | 'advisor' | 'admin'
     /** Not in contract v0 yet: the advisor token must carry the agency (US22). Optional until Carlos adds it. */
     agencyName?: string
   }
@@ -51,9 +51,18 @@ export async function agencyNameFor(token: string): Promise<string> {
 }
 
 // Sample advisor so the screens can be developed without the API. Remove with VITE_USE_MOCK=false.
+// An email that starts with "admin" signs in as the platform administrator.
 async function mockLogin(email: string, password: string): Promise<LoginResponse> {
   await new Promise((resolve) => setTimeout(resolve, 300))
   if (!email || !password) throw new ApiError(401, 'Invalid credentials.')
+  if (email.toLowerCase().startsWith('admin')) {
+    return {
+      accessToken: 'mock-token',
+      tokenType: 'Bearer',
+      expiresIn: 28800,
+      user: { id: '8dc291a5-e3c0-4ddd-b065-34c5bc9cfdb8', fullName: 'HipoSim Admin', email, role: 'admin' },
+    }
+  }
   return {
     accessToken: 'mock-token',
     tokenType: 'Bearer',

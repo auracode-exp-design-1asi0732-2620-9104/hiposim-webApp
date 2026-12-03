@@ -7,7 +7,7 @@ import Password from 'primevue/password'
 import Checkbox from 'primevue/checkbox'
 import Button from 'primevue/button'
 import Message from 'primevue/message'
-import { useAuthStore } from '@/features/auth/store/auth.store'
+import { homeRouteFor, PORTAL_ROLES_ONLY, useAuthStore } from '@/features/auth/store/auth.store'
 import { getStatus } from '@/shared/api/http'
 import HipoSimLogo from '@/shared/components/HipoSimLogo.vue'
 import LanguageSwitcher from '@/shared/components/LanguageSwitcher.vue'
@@ -65,13 +65,13 @@ async function handleSubmit() {
   isSubmitting.value = true
   try {
     await auth.login(email.value.trim(), password.value)
-    router.push({ name: 'leads' })
+    router.push({ name: homeRouteFor(auth.session?.role) })
   } catch (error) {
     const status = getStatus(error)
     if (status === 401 || status === 400) {
       // US22 scenario 2: never say which of the two values is wrong.
       formErrorKey.value = 'auth.wrongCredentials'
-    } else if (error instanceof Error && error.message === 'Only advisors can use this portal.') {
+    } else if (error instanceof Error && error.message === PORTAL_ROLES_ONLY) {
       formErrorKey.value = 'auth.advisorsOnly'
     } else if (status === null) {
       formErrorKey.value = 'auth.network'
